@@ -39,6 +39,10 @@ from sklearn.ensemble import RandomForestRegressor
 
 model = RandomForestRegressor(random_state=42)
 model.fit(X_train, y_train)
+import joblib
+
+joblib.dump(model, "wine_quality_model.pkl")
+
 predictions = model.predict(X_test)
 print(predictions[:10])
 print(y_test.iloc[:10].values)

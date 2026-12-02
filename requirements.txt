@@ -1,3 +1,6 @@
+
+Flask
+gunicorn
+joblib
 pandas
-matplotlib
 scikit-learn

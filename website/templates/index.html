@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WineIQ | Machine Learning Red Wine Quality Analytics</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets (with cache-busting version) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3d-final">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=3d-final">
+
+  <!-- Three.js Library (Local bundle with CDN fallback for 100% offline & adblocker resilience) -->
+  <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Site Navigation -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="#" class="brand-logo">
+        <div class="brand-icon">🍷</div>
+        <div class="brand-name">Wine<span>IQ</span></div>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="#predictor" class="nav-link">Quality Predictor</a></li>
+        <li><a href="#analytics" class="nav-link">Model Analytics</a></li>
+        <li><a href="#reference" class="nav-link">Chemical Reference</a></li>
+      </ul>
+
+      <a href="#predictor" class="btn-cta">Analyze Wine</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <!-- Left Column: Editorial Brand & Statistics -->
+      <div class="hero-content">
+        <div class="hero-pill">
+          <span>🍇</span> Scikit-Learn Random Forest Regression
+        </div>
+        
+        <h1 class="hero-title">
+          Precision Enology Meets <em>Machine Intelligence</em>
+        </h1>
+        
+        <p class="hero-description">
+          Evaluate red wine quality directly from verified chemical properties. Powered by your trained 
+          Random Forest model calibrated on 1,599 UCI benchmark samples.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-item tilt-card" data-stagger="1">
+            <div class="stat-value">1,599</div>
+            <div class="stat-label">Verified Samples</div>
+          </div>
+          <div class="stat-item tilt-card" data-stagger="2">
+            <div class="stat-value">0.42</div>
+            <div class="stat-label">Mean Absolute Error (MAE)</div>
+          </div>
+          <div class="stat-item tilt-card" data-stagger="3">
+            <div class="stat-value">0.54</div>
+            <div class="stat-label">R² Score</div>
+          </div>
+          <div class="stat-item tilt-card" data-stagger="4">
+            <div class="stat-value">3.0 – 8.0</div>
+            <div class="stat-label">Target Quality Range</div>
+          </div>
+        </div>
+
+        <div class="hero-cta-wrap">
+          <a href="#predictor" class="btn-hero-cta">
+            <span>🍷</span> Evaluate Wine Quality <span>➔</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive 3D Red Wine Bottle Experience -->
+      <div class="hero-3d-column">
+        <div id="hero3dContainer" class="hero-3d-wrapper" aria-label="Interactive 3D Wine Bottle Presentation">
+          <!-- Fallback rendered if WebGL is disabled or unsupported -->
+          <div class="hero-3d-fallback" id="hero3dFallback" style="display: none;">
+            <div class="fallback-wine-glass">🍷</div>
+            <div class="fallback-note">Precision Enology Visualization</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quality Predictor Section -->
+  <section id="predictor" class="section fade-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Interactive Evaluation</div>
+        <h2 class="section-title">Wine Quality Predictor</h2>
+        <p class="section-desc">
+          Adjust the 11 chemical properties below to calculate the real model prediction.
+          Scores strictly reflect the continuous regression scale (3.0 to 8.0).
+        </p>
+      </div>
+
+      <!-- Presets Toolbar (Loaded dynamically from verified dataset rows) -->
+      <div class="presets-toolbar">
+        <div class="presets-header">
+          <div class="presets-title">
+            <span>🔬</span> Verified Benchmark Samples
+          </div>
+          <div class="presets-sub">Select a real profile from the UCI dataset to test immediate inference</div>
+        </div>
+        <div id="presetsList" class="presets-list">
+          <!-- Populated by presets.js -->
+        </div>
+      </div>
+
+      <!-- Predictor Form & Live Result Card -->
+      <div class="predictor-workspace">
+        
+        <!-- Left: Chemical Input Controls -->
+        <div class="predictor-form-card">
+          <form id="winePredictorForm">
+            
+            <!-- Group 1: Acidity Profile -->
+            <div class="form-group-section">
+              <h3 class="group-title"><span>🧪</span> 1. Acidity & pH Balance</h3>
+              <div class="group-hint">Fixed, volatile, and citric acids determine freshness and volatile spoilage risk.</div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_fixed_acidity">Fixed Acidity (g/dm³)</label>
+                  <span class="input-range-hint">Range: 4.6 – 15.9</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_fixed_acidity" min="4.6" max="15.9" step="0.1" value="7.9">
+                  <input type="number" id="num_fixed_acidity" min="4.6" max="15.9" step="0.1" value="7.9">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_volatile_acidity">Volatile Acidity (g/dm³)</label>
+                  <span class="input-range-hint">Range: 0.12 – 1.58</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_volatile_acidity" min="0.12" max="1.58" step="0.01" value="0.52">
+                  <input type="number" id="num_volatile_acidity" min="0.12" max="1.58" step="0.01" value="0.52">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_citric_acid">Citric Acid (g/dm³)</label>
+                  <span class="input-range-hint">Range: 0.00 – 1.00</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_citric_acid" min="0.00" max="1.00" step="0.01" value="0.26">
+                  <input type="number" id="num_citric_acid" min="0.00" max="1.00" step="0.01" value="0.26">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_ph">pH Level</label>
+                  <span class="input-range-hint">Range: 2.74 – 4.01</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_ph" min="2.74" max="4.01" step="0.01" value="3.31">
+                  <input type="number" id="num_ph" min="2.74" max="4.01" step="0.01" value="3.31">
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: Sulfur & Preservatives -->
+            <div class="form-group-section">
+              <h3 class="group-title"><span>🛡️</span> 2. Sulfur & Preservatives</h3>
+              <div class="group-hint">Sulfur dioxide protects wine against oxidation and unwanted microbial activity.</div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_free_sulfur_dioxide">Free Sulfur Dioxide (mg/dm³)</label>
+                  <span class="input-range-hint">Range: 1 – 72</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_free_sulfur_dioxide" min="1" max="72" step="1" value="14">
+                  <input type="number" id="num_free_sulfur_dioxide" min="1" max="72" step="1" value="14">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_total_sulfur_dioxide">Total Sulfur Dioxide (mg/dm³)</label>
+                  <span class="input-range-hint">Range: 6 – 289</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_total_sulfur_dioxide" min="6" max="289" step="1" value="38">
+                  <input type="number" id="num_total_sulfur_dioxide" min="6" max="289" step="1" value="38">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_sulphates">Sulphates (Potassium Sulphate g/dm³)</label>
+                  <span class="input-range-hint">Range: 0.33 – 2.00</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_sulphates" min="0.33" max="2.00" step="0.01" value="0.62">
+                  <input type="number" id="num_sulphates" min="0.33" max="2.00" step="0.01" value="0.62">
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3: Body & Composition -->
+            <div class="form-group-section">
+              <h3 class="group-title"><span>🍇</span> 3. Body & Balance</h3>
+              <div class="group-hint">Alcohol, sugar, density, and mineral salts govern texture and mouthfeel.</div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_alcohol">Alcohol (% by volume)</label>
+                  <span class="input-range-hint">Range: 8.4% – 14.9%</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_alcohol" min="8.4" max="14.9" step="0.1" value="10.2">
+                  <input type="number" id="num_alcohol" min="8.4" max="14.9" step="0.1" value="10.2">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_residual_sugar">Residual Sugar (g/dm³)</label>
+                  <span class="input-range-hint">Range: 0.9 – 15.5</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_residual_sugar" min="0.9" max="15.5" step="0.1" value="2.2">
+                  <input type="number" id="num_residual_sugar" min="0.9" max="15.5" step="0.1" value="2.2">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_chlorides">Chlorides (Sodium Chloride g/dm³)</label>
+                  <span class="input-range-hint">Range: 0.012 – 0.611</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_chlorides" min="0.012" max="0.611" step="0.001" value="0.079">
+                  <input type="number" id="num_chlorides" min="0.012" max="0.611" step="0.001" value="0.079">
+                </div>
+              </div>
+
+              <div class="input-field-row">
+                <div class="input-label-bar">
+                  <label for="num_density">Density (g/cm³)</label>
+                  <span class="input-range-hint">Range: 0.9900 – 1.0037</span>
+                </div>
+                <div class="input-controls-wrap">
+                  <input type="range" id="range_density" min="0.9900" max="1.0037" step="0.0001" value="0.9967">
+                  <input type="number" id="num_density" min="0.9900" max="1.0037" step="0.0001" value="0.9967">
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Buttons -->
+            <div class="form-actions-row">
+              <button type="submit" id="btnSubmit" class="btn-predict">
+                <span>🍷</span> Evaluate Wine Quality
+              </button>
+              <button type="button" id="btnReset" class="btn-reset">
+                Reset to Medians
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Live Result Display -->
+        <div class="result-card-container">
+          <div class="result-card tilt-card">
+            <div class="result-header">
+              <h3 class="result-header-title">Live Model Prediction</h3>
+              <p class="result-header-subtitle">Real-time inference via Random Forest Regressor</p>
+            </div>
+
+            <!-- Semicircular Score Gauge Calibrated to 3.0 - 8.0 -->
+            <div class="score-gauge-wrap">
+              <div class="score-pulse-ring"></div>
+              <svg class="gauge-svg" viewBox="0 0 220 130">
+                <!-- Background Arc -->
+                <path class="gauge-bg-arc" d="M 30 115 A 80 80 0 0 1 190 115" />
+                <!-- Dynamic Fill Arc -->
+                <path id="gaugeFillArc" class="gauge-fill-arc" d="M 30 115 A 80 80 0 0 1 190 115" />
+              </svg>
+
+              <div class="score-number-display">
+                <div id="scoreValueDisplay" class="score-value">5.67</div>
+              </div>
+            </div>
+
+            <!-- Explicit Actual Predicted Score Notice (Dataset Scale 3.0 to 8.0) -->
+            <div id="scaleNoticeDisplay" class="score-scale-notice">
+              Predicted Quality: 5.67 (Scale: 3.0 – 8.0)
+            </div>
+
+            <!-- Tier Classification Badge -->
+            <div>
+              <span id="tierBadgeDisplay" class="tier-badge tier-average">
+                Average Quality
+              </span>
+            </div>
+
+            <p id="tierDescDisplay" class="tier-description">
+              Standard table profile with typical balance characteristics.
+            </p>
+
+            <!-- Important Distinction Callout -->
+            <div class="distinction-callout">
+              <strong>Individual Prediction Distinction:</strong><br>
+              This score is the specific regression output computed from your inputs above.
+              Model-wide feature importances shown in the analytics section represent aggregate training weights across all 1,599 samples and do not dictate individual sample results.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Analytics Section -->
+  <section id="analytics" class="section fade-section" style="background: var(--color-cream-surface);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Model Verification</div>
+        <h2 class="section-title">Machine Learning Analytics</h2>
+        <p class="section-desc">
+          Verified metrics derived directly from the trained model and the UCI red wine dataset.
+        </p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="analytics-metrics-grid">
+        <div class="metric-card tilt-card" data-stagger="1">
+          <div class="metric-card-title">Mean Absolute Error</div>
+          <div id="metricMae" class="metric-card-val">0.42</div>
+          <div class="metric-card-note">Average quality points error</div>
+        </div>
+
+        <div class="metric-card tilt-card" data-stagger="2">
+          <div class="metric-card-title">R² Score</div>
+          <div id="metricR2" class="metric-card-val">0.54</div>
+          <div class="metric-card-note">Variance explained on test split</div>
+        </div>
+
+        <div class="metric-card tilt-card" data-stagger="3">
+          <div class="metric-card-title">Dataset Size</div>
+          <div id="metricSamples" class="metric-card-val">1,599</div>
+          <div class="metric-card-note">Red wine samples analyzed</div>
+        </div>
+
+        <div class="metric-card tilt-card" data-stagger="4">
+          <div class="metric-card-title">Target Quality Range</div>
+          <div id="metricScale" class="metric-card-val">3.0 – 8.0</div>
+          <div class="metric-card-note">Continuous regression target</div>
+        </div>
+      </div>
+
+      <!-- Visual Charts Grid -->
+      <div class="analytics-visual-grid">
+        
+        <!-- Feature Importance Chart (Dynamically Extracted) -->
+        <div class="chart-card tilt-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Global Feature Importance</h3>
+            <p class="chart-desc">
+              Extracted dynamically from <code>model.feature_importances_</code>. Reflects the aggregate contribution 
+              of each chemical property across the Random Forest's 100 decision trees.
+            </p>
+          </div>
+          <div id="featureBarsContainer" class="feature-bars-container">
+            <!-- Populated dynamically by charts.js -->
+          </div>
+        </div>
+
+        <!-- Dataset Quality Distribution -->
+        <div class="chart-card tilt-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Quality Distribution</h3>
+            <p class="chart-desc">
+              Actual count of wine samples across quality tiers in the dataset (median score: 6.0).
+            </p>
+          </div>
+          <div id="distributionBarsContainer" class="distribution-bars-container">
+            <!-- Populated dynamically by charts.js -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Chemical Reference Guide -->
+  <section id="reference" class="section fade-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Enological Principles</div>
+        <h2 class="section-title">Chemical Reference Guide</h2>
+        <p class="section-desc">
+          How specific chemical compounds influence the sensory quality of red wine.
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card tilt-card" data-stagger="1">
+          <div class="guide-card-icon">🍷</div>
+          <h4 class="guide-card-title">Alcohol (% vol)</h4>
+          <p class="guide-card-text">
+            Derived from yeast fermentation of natural sugars. Enhances body, perceived warmth, and bouquet release. It is the single highest contributor to model variance.
+          </p>
+        </div>
+
+        <div class="guide-card tilt-card" data-stagger="2">
+          <div class="guide-card-icon">🧪</div>
+          <h4 class="guide-card-title">Volatile Acidity</h4>
+          <p class="guide-card-text">
+            Primarily acetic acid (vinegar aroma). In excessive amounts, it degrades wine quality rapidly and imparts an unpleasant, pungent taste.
+          </p>
+        </div>
+
+        <div class="guide-card tilt-card" data-stagger="3">
+          <div class="guide-card-icon">🛡️</div>
+          <h4 class="guide-card-title">Sulphates (K₂SO₄)</h4>
+          <p class="guide-card-text">
+            Acts as an antimicrobial agent and antioxidant. Helps maintain wine freshness and preserve aromatic integrity over storage periods.
+          </p>
+        </div>
+
+        <div class="guide-card tilt-card" data-stagger="4">
+          <div class="guide-card-icon">🍋</div>
+          <h4 class="guide-card-title">Citric Acid</h4>
+          <p class="guide-card-text">
+            Present in small quantities in grapes. Contributes crispness and freshness to red wines, counterbalancing residual sweetness.
+          </p>
+        </div>
+
+        <div class="guide-card tilt-card" data-stagger="5">
+          <div class="guide-card-icon">🌊</div>
+          <h4 class="guide-card-title">Sulfur Dioxide (SO₂)</h4>
+          <p class="guide-card-text">
+            Expressed as free and total SO₂. Free SO₂ prevents microbial growth and oxidation, while total SO₂ tracks overall preservative levels.
+          </p>
+        </div>
+
+        <div class="guide-card tilt-card" data-stagger="6">
+          <div class="guide-card-icon">⚖️</div>
+          <h4 class="guide-card-title">pH & Density</h4>
+          <p class="guide-card-text">
+            Describes how acidic or basic the wine is (most red wines fall between 3.0 and 4.0 pH). Density correlates with alcohol and sugar balance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h4>Wine<span>IQ</span> Analytics</h4>
+          <p>
+            An intelligent enological application combining machine learning with verified chemical dataset benchmarks to assess red wine quality.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h5>Architecture</h5>
+          <ul>
+            <li>Model: Scikit-Learn Random Forest</li>
+            <li>Backend: Python Flask</li>
+            <li>Frontend: HTML5 / CSS3 / Vanilla JS</li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h5>Dataset</h5>
+          <ul>
+            <li>UCI Machine Learning Repository</li>
+            <li>Red Wine Quality Dataset</li>
+            <li>1,599 Instances / 11 Attributes</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; WineIQ Project. Built cleanly within the website/ workspace.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts (with cache-busting version) -->
+  <script src="{{ url_for('static', filename='js/wine3d.js') }}?v=3d-bottle-v4"></script>
+  <script src="{{ url_for('static', filename='js/presets.js') }}?v=3d-final"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}?v=3d-final"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=3d-final"></script>
+</body>
+</html>
