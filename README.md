@@ -1,57 +1,137 @@
-# Wine Quality Prediction
+# 🍷 WineIQ – Wine Quality Prediction
 
-## Project Description
+An interactive Machine Learning web application that predicts wine quality using physicochemical properties and a trained Random Forest Regression model.
 
-This project uses Machine Learning to predict wine quality based on its chemical properties.
+\<p align="center">   \<a href="[https://lyathumithan.pythonanywhere.com](https://lyathumithan.pythonanywhere.com)">     \<strong>🌐 Live Demo – Try WineIQ\</strong>   \</a> \</p>
 
-## Dataset
+## 📌 Project Overview
 
-The dataset used in this project is the Red Wine Quality dataset from the UCI Machine Learning Repository.
+WineIQ is a Machine Learning-based web application designed to predict wine quality based on its physicochemical properties.
 
-It contains 1599 red wine samples with 11 chemical properties and a quality score.
+Users can enter different wine characteristics and receive a predicted quality score through an interactive web interface.
 
-The target variable is `quality`.
+## ✨ Key Features
 
-## Technologies Used
+- Wine quality prediction using Machine Learning.
+- Trained Random Forest Regression model.
+- Interactive web-based prediction interface.
+- Flask backend with REST API endpoints.
+- Dataset analysis using 1,599 red wine samples.
+- Interactive 3D wine bottle visualization using Three.js.
+- Deployed and accessible online.
+
+## 🛠️ Technologies Used
+
+**Programming Language**
 
 - Python
-- Pandas
-- Matplotlib
+- JavaScript
+
+**Machine Learning & Data Science**
+
 - Scikit-learn
-- VS Code
+- Pandas
+- NumPy
+- Matplotlib
 
-## Project Workflow
+**Backend**
 
-1. Load the Wine Quality dataset
-2. Explore and understand the data
-3. Perform Exploratory Data Analysis (EDA)
-4. Separate features (X) and target (y)
-5. Split the data into training and testing sets
-6. Train a Random Forest Regression model
-7. Make predictions
-8. Evaluate the model using MAE and R² Score
-9. Analyze feature importance
-10. Predict the quality of a new wine
+- Flask
+- REST API
+- Joblib
 
-## Results
+**Frontend**
 
-The Random Forest Regression model achieved:
+- HTML
+- CSS
+- JavaScript
+- Three.js
+
+**Deployment & Tools**
+
+- PythonAnywhere
+- GitHub
+- Google Antigravity
+
+## 📊 Dataset
+
+The project uses the Red Wine Quality dataset from the UCI Machine Learning Repository.
+
+- Total samples: 1,599
+- Input features: 11 physicochemical properties
+- Target variable: Quality
+
+## 🧠 Machine Learning Model
+
+**Algorithm:** Random Forest Regression
+
+**Model Evaluation:**
 
 - Mean Absolute Error (MAE): 0.42
 - R² Score: 0.54
 
-The model can predict wine quality with an average error of approximately 0.42 quality points.
+The model was trained to predict wine quality based on its physicochemical characteristics.
 
-## How to Run
+## ⚙️ Project Workflow
 
-1. Clone this repository.
-2. Create and activate a Python virtual environment.
-3. Install the required dependencies:
+1. Load the Red Wine Quality dataset.
+2. Perform data exploration and analysis.
+3. Conduct Exploratory Data Analysis (EDA).
+4. Prepare input features and target variable.
+5. Split the dataset into training and testing sets.
+6. Train the Random Forest Regression model.
+7. Evaluate model performance using MAE and R².
+8. Save the trained model using Joblib.
+9. Integrate the model with a Flask backend.
+10. Develop the interactive web interface.
+11. Deploy the application using PythonAnywhere.
+
+## 🚀 Run Locally
+
+Clone the repository:
+
+```bash
+git clone https://github.com/lyathumithan/Wine-Quality-Prediction.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd Wine-Quality-Prediction
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
-4. Run the project:
+
+Run the Flask application:
+
 ```bash
-python data/main.py
+python website/server.py
 ```
+
+Open your browser and visit:
+
+```text
+http://127.0.0.1:5000
+```
+
+## 🌐 Live Deployment
+
+The application is deployed using PythonAnywhere.
+
+**Live Website:** [https://lyathumithan.pythonanywhere.com](https://lyathumithan.pythonanywhere.com)
+
+## 👨‍💻 Developer
+
+**Yathumithan**
+
+Computer Science Undergraduate
+
+GitHub: [https://github.com/lyathumithan](https://github.com/lyathumithan)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
